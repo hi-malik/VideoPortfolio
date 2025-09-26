@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <!--
+    Minimal, frontend‑only portfolio template for a video editor/creator.
+    ✦ Single file: HTML + CSS + vanilla JS
+    ✦ Sections: Hero/Showreel, Services, Work (filterable), Testimonials, About, Tools, Contact
+    ✦ Features: Dark/Light toggle, responsive grid, video modal (YouTube/Vimeo/MP4), simple testimonials slider
+
+    HOW TO CUSTOMIZE (quick):
+    1) Replace the SITE object at the bottom (name, email, socials, projects, testimonials, etc.).
+    2) Drop your thumbnails/videos into /assets and update paths/IDs.
+    3) Share/deploy as a static file (GitHub Pages/Netlify/Vercel). No backend required.
+  -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Video Editor Portfolio – SHAKUNT MALIK</title>
+  <meta name="description" content="Portfolio of a video editor/creator: showreel, projects, client testimonials, and contact.">
+  <meta property="og:title" content="Video Editor Portfolio">
+  <meta property="og:description" content="Showreel, selected work, testimonials, and contact.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/og-image.jpg">
+  <link rel="icon" href="assets/favicon.ico">
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --bg-soft: #121317;
+      --text: #e8eef2;
+      --muted: #a9b3bd;
+      --brand: #66e0a3; /* accent */
+      --card: #14161c;
+      --border: #242732;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 16px;
+      --maxw: 1100px;
+    }
+    html[data-theme="light"] {
+      --bg: #fbfbfd;
+      --bg-soft: #ffffff;
+      --text: #111319;
+      --muted: #616b76;
+      --brand: #0ea5e9;
+      --card: #ffffff;
+      --border: #e5e7eb;
+      --shadow: 0 10px 30px rgba(9, 9, 11, .08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica Neue, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: var(--bg); color: var(--text); line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; border-radius: 12px; }
+    .container { width: min(100% - 2rem, var(--maxw)); margin-inline: auto; }
+    .pill { display: inline-flex; align-items: center; gap: .5rem; border: 1px solid var(--border); padding: .4rem .7rem; border-radius: 100px; color: var(--muted); font-size: .9rem; position: relative; overflow: hidden; }
+    .pill.water-effect {
+      background: linear-gradient(45deg, rgba(102, 224, 163, 0.1), rgba(14, 165, 233, 0.1));
+      border-color: rgba(102, 224, 163, 0.3);
+      animation: waterShimmer 3s ease-in-out infinite;
+    }
+    
+    /* Floating Water Animation */
+    @keyframes waterShimmer {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    
+    .water-particles {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    
+    .water-particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: radial-gradient(circle, rgba(102, 224, 163, 0.8), rgba(14, 165, 233, 0.4));
+      border-radius: 50%;
+      animation: floatUp 4s ease-in-out infinite;
+    }
+    
+    .water-particle:nth-child(1) { left: 10%; animation-delay: 0s; }
+    .water-particle:nth-child(2) { left: 30%; animation-delay: 1s; }
+    .water-particle:nth-child(3) { left: 50%; animation-delay: 2s; }
+    .water-particle:nth-child(4) { left: 70%; animation-delay: 0.5s; }
+    .water-particle:nth-child(5) { left: 90%; animation-delay: 1.5s; }
+    
+    @keyframes floatUp {
+      0% {
+        transform: translateY(100%) scale(0);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+        transform: translateY(90%) scale(1);
+      }
+      90% {
+        opacity: 1;
+        transform: translateY(-10%) scale(1);
+      }
+      100% {
+        transform: translateY(-20%) scale(0);
+        opacity: 0;
+      }
+    }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 999px; padding: .85rem 1.2rem; border: 1px solid var(--border); background: var(--card); color: var(--text); box-shadow: var(--shadow); transition: transform .15s ease, background .15s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn.brand { background: var(--brand); color: #0b0c10; border-color: transparent; }
+    .grid { display: grid; gap: 1rem; }
+    .section { padding: 4.5rem 0; }
+    .section h2 { font-size: clamp(1.6rem, 2vw + 1rem, 2.2rem); margin: 0 0 1rem; }
+    .muted { color: var(--muted); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+    header {
+      position: sticky; top: 0; z-index: 10; backdrop-filter: saturate(1.2) blur(8px);
+      background: color-mix(in srgb, var(--bg) 70%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav { display:flex; align-items:center; justify-content:space-between; padding: .9rem 0; }
+    .nav .left { display:flex; align-items:center; gap:.8rem; }
+    .logo { font-weight: 700; letter-spacing: .3px; }
+    .nav a { color: var(--muted); font-size: .95rem; }
+    .nav-links { display: none; gap: 1.1rem; }
+    .theme-toggle { border-radius: 999px; border:1px solid var(--border); background: var(--card); padding:.55rem .7rem; cursor: pointer; }
+
+    @media (min-width: 860px) { .nav-links { display: flex; } }
+
+    /* Hero */
+    .hero { display:grid; gap: 1.5rem; align-items:center; padding: 3.5rem 0 1.5rem; }
+    .hero h1 { font-size: clamp(2rem, 4vw + 1rem, 3rem); line-height: 1.1; margin:0; }
+    .hero p { margin: .4rem 0 1.4rem; color: var(--muted); max-width: 60ch; }
+    .statbar { display:flex; flex-wrap:wrap; gap: .8rem; }
+    .stat { background: var(--card); border:1px solid var(--border); border-radius: 12px; padding:.6rem .8rem; color: var(--muted); }
+
+    /* Services */
+    .services { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .service { padding:1.1rem; display: flex; flex-direction: column; }
+    .service img { width: 100%; height: 120px; object-fit: cover; border-radius: 8px; margin-bottom: 0.8rem; }
+    .service h3 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+    .service p { margin: 0; flex-grow: 1; }
+
+    /* Filters */
+    .filters { display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom: 1rem; }
+    .filter-btn { border:1px solid var(--border); background: var(--bg-soft); color: var(--muted); padding:.5rem .8rem; border-radius:999px; cursor:pointer; }
+    .filter-btn.active { background: var(--brand); color:#0b0c10; border-color: transparent; }
+
+    /* Work grid */
+    .work-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .work-card { overflow: hidden; display:flex; flex-direction:column; }
+    .work-info { padding: .9rem; display:grid; gap:.35rem; border-top:1px solid var(--border); }
+    .taglist { display:flex; flex-wrap:wrap; gap:.35rem; }
+    .tag { font-size:.75rem; color: var(--muted); border:1px dashed var(--border); padding:.15rem .45rem; border-radius:999px; }
+
+    /* Testimonials */
+    .t-wrap { position: relative; overflow: hidden; }
+    .t-track { display: flex; transition: transform .4s ease; }
+    .t-card { min-width: 100%; padding:1.2rem; }
+    .t-quote { font-size: 1.05rem; }
+    .t-nav { display:flex; gap:.5rem; justify-content:flex-end; margin-top:.7rem; }
+    
+    /* Star Ratings */
+    .stars { display: flex; gap: 0.2rem; margin: 0.5rem 0; }
+    .star { font-size: 1.2rem; color: #ffd700; text-shadow: 0 0 8px rgba(255, 215, 0, 0.6); transition: all 0.3s ease; }
+    .star:hover { transform: scale(1.1); text-shadow: 0 0 12px rgba(255, 215, 0, 0.8); }
+    .star.empty { color: #666; text-shadow: none; }
+    .star.empty:hover { color: #ffd700; text-shadow: 0 0 8px rgba(255, 215, 0, 0.6); }
+    .star.half { background: linear-gradient(90deg, #ffd700 50%, #666 50%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .star.half:hover { background: linear-gradient(90deg, #ffd700 50%, #ffd700 50%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+
+    /* About */
+    .about { display:grid; gap: 1.3rem; grid-template-columns: 1fr; }
+    @media (min-width: 900px){ .about { grid-template-columns: 1.1fr .9fr; align-items:center; } }
+
+    /* Tools */
+    .badges { display:flex; flex-wrap:wrap; gap:.5rem; }
+    .badge { border:1px solid var(--border); background: var(--bg-soft); padding:.4rem .6rem; border-radius: 10px; color: var(--muted); font-size:.9rem; }
+
+    /* Contact */
+    .contact-card { padding:1.2rem; display:grid; gap:.8rem; }
+    .contact-actions { display:flex; gap:.6rem; flex-wrap: wrap; }
+
+    /* Modal */
+    .modal { position: fixed; inset: 0; background: color-mix(in srgb, #000 80%, transparent); display:none; place-items:center; padding:1rem; z-index: 50; }
+    .modal.open { display:grid; }
+    .modal-inner { width:min(100%, 1000px); background: #000; border-radius: 12px; overflow:hidden; border:1px solid var(--border); }
+    .modal-head { display:flex; justify-content:space-between; align-items:center; padding:.6rem .9rem; background: var(--card); border-bottom:1px solid var(--border); }
+    .modal-body { aspect-ratio: 16 / 9; background:#000; }
+    .modal-body iframe, .modal-body video { width:100%; height:100%; display:block; }
+
+    /* Enhanced Falling Stars Background */
+    .stars-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+      overflow: hidden;
+    }
+    
+    .falling-star {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 
+        0 0 8px rgba(255, 255, 255, 1),
+        0 0 16px rgba(255, 255, 255, 0.8),
+        0 0 24px rgba(255, 255, 255, 0.6),
+        0 0 32px rgba(102, 224, 163, 0.4),
+        0 0 40px rgba(14, 165, 233, 0.3);
+      animation: fallDown linear infinite, glowPulse 2s ease-in-out infinite;
+    }
+    
+    .falling-star::before {
+      content: '';
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      width: 7px;
+      height: 7px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.9), rgba(102, 224, 163, 0.3), transparent);
+      border-radius: 50%;
+      animation: innerGlow 1.5s ease-in-out infinite alternate;
+    }
+    
+    .falling-star::after {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: -4px;
+      width: 11px;
+      height: 11px;
+      background: radial-gradient(circle, rgba(102, 224, 163, 0.4), rgba(14, 165, 233, 0.2), transparent);
+      border-radius: 50%;
+      animation: outerGlow 2.5s ease-in-out infinite alternate;
+    }
+    
+    @keyframes fallDown {
+      0% {
+        transform: translateY(-100vh) translateX(0px);
+        opacity: 0;
+      }
+      5% {
+        opacity: 1;
+      }
+      95% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(100vh) translateX(80px);
+        opacity: 0;
+      }
+    }
+    
+    @keyframes glowPulse {
+      0%, 100% {
+        box-shadow: 
+          0 0 8px rgba(255, 255, 255, 1),
+          0 0 16px rgba(255, 255, 255, 0.8),
+          0 0 24px rgba(255, 255, 255, 0.6),
+          0 0 32px rgba(102, 224, 163, 0.4),
+          0 0 40px rgba(14, 165, 233, 0.3);
+      }
+      50% {
+        box-shadow: 
+          0 0 12px rgba(255, 255, 255, 1),
+          0 0 24px rgba(255, 255, 255, 0.9),
+          0 0 36px rgba(255, 255, 255, 0.7),
+          0 0 48px rgba(102, 224, 163, 0.6),
+          0 0 60px rgba(14, 165, 233, 0.5);
+      }
+    }
+    
+    @keyframes innerGlow {
+      0% {
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.9), rgba(102, 224, 163, 0.3), transparent);
+      }
+      100% {
+        background: radial-gradient(circle, rgba(255, 255, 255, 1), rgba(102, 224, 163, 0.6), transparent);
+      }
+    }
+    
+    @keyframes outerGlow {
+      0% {
+        background: radial-gradient(circle, rgba(102, 224, 163, 0.4), rgba(14, 165, 233, 0.2), transparent);
+      }
+      100% {
+        background: radial-gradient(circle, rgba(102, 224, 163, 0.7), rgba(14, 165, 233, 0.4), transparent);
+      }
+    }
+    
+    /* Star trail effect */
+    .star-trail {
+      position: absolute;
+      width: 2px;
+      height: 30px;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0.9), rgba(102, 224, 163, 0.3), transparent);
+      animation: trailFade 0.8s ease-out forwards;
+    }
+    
+    @keyframes trailFade {
+      0% {
+        opacity: 1;
+        transform: scaleY(1);
+      }
+      100% {
+        opacity: 0;
+        transform: scaleY(0);
+      }
+    }
+    
+    /* Code Protection Styles */
+    .protection-message {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      color: white;
+      padding: 20px 30px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      font-size: 18px;
+      font-weight: bold;
+      text-align: center;
+      z-index: 9999;
+      animation: messageSlide 0.5s ease-out;
+      border: 2px solid rgba(255,255,255,0.3);
+    }
+    
+    @keyframes messageSlide {
+      0% {
+        transform: translate(-50%, -50%) scale(0.8);
+        opacity: 0;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+      }
+    }
+    
+    .protection-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      z-index: 9998;
+      animation: fadeIn 0.3s ease-out;
+    }
+    
+    @keyframes fadeIn {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+    
+    footer { padding: 2rem 0; color: var(--muted); border-top: 1px solid var(--border); margin-top: 2rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="left">
+        <span class="logo" id="site-logo">SHAKUNT MALIK</span>
+        <span class="pill" title="Availability"><svg width="8" height="8"><circle cx="4" cy="4" r="4" fill="var(--brand)"></circle></svg><span id="availability">Open for projects</span></span>
+      </div>
+      <nav class="nav-links">
+        <a href="#work">Work</a>
+        <a href="#services">Services</a>
+        <a href="#testimonials">Testimonials</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">🌓</button>
+    </div>
+  </header>
+
+  <!-- Falling Stars Background -->
+  <div class="stars-container" id="starsContainer"></div>
+
+  <main class="container">
+    <!-- Hero / Showreel -->
+    <section class="hero">
+      <span class="pill water-effect">🎬 Video Editor • Content Creator
+        <div class="water-particles">
+          <div class="water-particle"></div>
+          <div class="water-particle"></div>
+          <div class="water-particle"></div>
+          <div class="water-particle"></div>
+          <div class="water-particle"></div>
+        </div>
+      </span>
+      <h1 id="hero-title">Crafting tight cuts, clean sound, and stories that stick.</h1>
+      <p id="hero-sub" class="muted">Short‑form reels, promos, corporate explainers, YouTube edits, wedding highlights—delivered on time, on brand, and optimized for each platform.</p>
+      <div style="display:flex; gap:.6rem; flex-wrap: wrap;">
+        <a class="btn brand" id="ctaShowreel" href="#" role="button">▶︎ Watch Showreel</a>
+        <a class="btn" href="#contact">✉︎ Get a Quote</a>
+      </div>
+      <div class="statbar">
+        <span class="stat">⏱️ 48h rush available</span>
+        <span class="stat">💼 <span id="stat-clients">20+</span> clients</span>
+        <span class="stat">📼 <span id="stat-projects">100+</span> projects</span>
+      </div>
+    </section>
+
+    <!-- Services -->
+    <section id="services" class="section">
+      <h2>Services</h2>
+      <p class="muted">Pick what you need—package discounts available.</p>
+      <div class="grid services" id="servicesGrid"></div>
+    </section>
+
+    <!-- Work / Projects -->
+    <section id="work" class="section">
+      <h2>Selected Work</h2>
+      <div class="filters" id="filters"></div>
+      <div class="grid work-grid" id="workGrid"></div>
+    </section>
+
+    <!-- Testimonials -->
+    <section id="testimonials" class="section">
+      <h2>Client Love</h2>
+      <div class="card t-wrap">
+        <div class="t-track" id="tTrack"></div>
+      </div>
+      <div class="t-nav">
+        <button class="btn" id="tPrev" aria-label="Previous testimonial">←</button>
+        <button class="btn" id="tNext" aria-label="Next testimonial">→</button>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section id="about" class="section about">
+      <div>
+        <h2>About</h2>
+        <p id="aboutText" class="muted">I’m a video editor focused on pacing, clarity, and platform‑native storytelling. I handle color, sound, motion graphics, and QC to ship polished edits fast.</p>
+        <div class="badges" id="toolBadges"></div>
+      </div>
+      <div class="card" style="padding:1rem;">
+        <img src="assets/about.jpg" alt="Editor at work (placeholder)">
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="section">
+      <h2>Let’s make something</h2>
+      <div class="card contact-card">
+        <p class="muted">Fast replies. Clear scopes. Fixed or hourly pricing.</p>
+        <div class="contact-actions">
+          <a class="btn brand" id="emailBtn" href="#">Email me</a>
+          <a class="btn" id="whatsAppBtn" href="#">WhatsApp</a>
+          <a class="btn" id="ytBtn" href="#">YouTube</a>
+          <a class="btn" id="instaBtn" href="#">Instagram</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container" style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap: wrap;">
+      <span id="footerCopy">© <span id="year"></span> SHAKUNT MALIK — Video Editor</span>
+      <div style="display:flex; gap:.6rem;">
+        <a class="pill" href="#work">Work</a>
+        <a class="pill" href="#services">Services</a>
+        <a class="pill" href="#contact">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Video Modal -->
+  <div class="modal" id="videoModal" aria-hidden="true">
+    <div class="modal-inner">
+      <div class="modal-head">
+        <strong id="modalTitle">Showreel</strong>
+        <button class="btn" id="modalClose">✕</button>
+      </div>
+      <div class="modal-body">
+        <iframe id="ytFrame" src="" title="Video" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="display:none"></iframe>
+        <video id="mp4Player" src="" controls playsinline style="display:none"></video>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- DATA: Edit this object to personalize ----------
+    const SITE = {
+      name: "SHAKUNT MALIK",
+      availability: "Open for projects",
+      stats: { clients: 20, projects: 120 },
+      email: "shakunt374@gmail.com",
+      whatsapp: "+91 9310682153",
+      socials: {
+        youtube: "https://youtube.com/@yourchannel",
+        instagram: "https://instagram.com/yourhandle"
+      },
+      showreel: { type: "youtube", id: "dQw4w9WgXcQ", title: "2025 Showreel" },
+      services: [
+        { title: "Short‑form / Reels", desc: "Snappy edits for IG/TikTok/YouTube Shorts with captions & hooks.", thumb: "https://images.pexels.com/photos/32944546/pexels-photo-32944546.jpeg?auto=compress&cs=tinysrgb&w=1200&h=675&fit=crop" },
+        { title: "YouTube Edits", desc: "A‑roll, b‑roll, motion graphics, color & sound polish.", thumb: "https://images.pexels.com/photos/29272605/pexels-photo-29272605.jpeg?auto=compress&cs=tinysrgb&w=1200&h=675&fit=crop" },
+        { title: "Commercial / Promo", desc: "Product promos, brand spots, launch videos in multiple aspect ratios.", thumb: "https://images.pexels.com/photos/15916262/pexels-photo-15916262.jpeg?auto=compress&cs=tinysrgb&w=1200&h=675&fit=crop" },
+        { title: "Weddings / Events", desc: "Highlights, teasers, long‑form documentary cuts, licensed music.", thumb: "https://images.pexels.com/photos/33072063/pexels-photo-33072063.jpeg?auto=compress&cs=tinysrgb&w=1200&h=675&fit=crop" },
+        { title: "Color & Sound", desc: "Balanced color grade and clean sound mix for final polish.", thumb: "https://images.pexels.com/photos/7088046/pexels-photo-7088046.jpeg?auto=compress&cs=tinysrgb&w=1200&h=675&fit=crop" },
+        { title: "Motion Graphics", desc: "Simple lower‑thirds, kinetic type, and logo animation.", thumb: "https://images.pexels.com/photos/30869897/pexels-photo-30869897.jpeg?auto=compress&cs=tinysrgb&w=1200&h=675&fit=crop" }
+      ],
+      filters: ["All", "Promo", "Corporate", "Wedding", "Music", "YouTube", "Shorts"],
+      projects: [
+        { title: "Launch Promo – NovaWear", thumb: "https://images.pexels.com/photos/7487827/pexels-photo-7487827.jpeg?auto=compress&cs=tinysrgb&w=1200&h=675&fit=crop", tags: ["Promo","Corporate"], duration: "00:45", role: "Edit + Grade", video: { type: "mp4", src: "assets/novawear_promo.mp4" } },
+        { title: "Founder Story – Acme", thumb: "https://images.pexels.com/photos/31880922/pexels-photo-31880922.jpeg?auto=compress&cs=tinysrgb&w=1200&h=675&fit=crop", tags: ["Corporate","YouTube"], duration: "06:12", role: "Edit", video: { type: "youtube", id: "QH2-TGUlwu4" } },
+        { title: "Wedding Highlights – A&R", thumb: "https://images.pexels.com/photos/29192789/pexels-photo-29192789.jpeg?auto=compress&cs=tinysrgb&w=1200&h=675&fit=crop", tags: ["Wedding"], duration: "03:30", role: "Edit + Sound", video: { type: "mp4", src: "assets/wedding_AR.mp4" } },
+        { title: "Music Video – Echoes", thumb: "https://images.pexels.com/photos/33858113/pexels-photo-33858113.jpeg?auto=compress&cs=tinysrgb&w=1200&h=675&fit=crop", tags: ["Music"], duration: "02:58", role: "Edit + Grade", video: { type: "vimeo", id: "76979871" } },
+        { title: "Short – 5 Editing Tips", thumb: "https://images.pexels.com/photos/30229850/pexels-photo-30229850.jpeg?auto=compress&cs=tinysrgb&w=1200&h=675&fit=crop", tags: ["Shorts","YouTube"], duration: "00:38", role: "Edit + Motion", video: { type: "youtube", id: "3GwjfUFyY6M" } },
+        { title: "App Explainer – Flowly", thumb: "https://images.pexels.com/photos/27413499/pexels-photo-27413499.jpeg?auto=compress&cs=tinysrgb&w=1200&h=675&fit=crop", tags: ["Promo","Corporate"], duration: "01:20", role: "Edit + VO", video: { type: "mp4", src: "assets/flowly_explainer.mp4" } }
+      ],
+      testimonials: [
+        { quote: "Rock‑solid editor. Turned around our promo in 48 hours and nailed the brief.", name: "Maya S.", title: "Brand Manager, NovaWear", rating: 5 },
+        { quote: "Our YouTube retention jumped 22% after these edits. Pacing + storytelling = chef's kiss.", name: "Jordan P.", title: "Content Lead, Acme", rating: 5 },
+        { quote: "Captured the emotion perfectly. Family loved the wedding film—thank you!", name: "Aditi & Rahul", title: "Couple", rating: 4.5 },
+        { quote: "Shakunt's attention to detail is incredible. Our product launch video went viral with 2M+ views!", name: "Priya Sharma", title: "Marketing Director, TechFlow", rating: 5 },
+        { quote: "Professional, creative, and always delivers on time. Best video editor we've worked with!", name: "Rajesh Kumar", title: "CEO, StartupHub", rating: 4.5 },
+        { quote: "The motion graphics and color grading transformed our brand video completely. Highly recommended!", name: "Sneha Patel", title: "Creative Director, BrandCraft", rating: 5 },
+        { quote: "Shakunt understood our vision perfectly and brought it to life. The final result exceeded expectations!", name: "Amit Singh", title: "Founder, EduTech Solutions", rating: 4.5 },
+        { quote: "Fast turnaround, creative solutions, and amazing quality. Our social media engagement tripled!", name: "Kavya Reddy", title: "Social Media Manager, Fashion Forward", rating: 5 }
+      ],
+      about: "I help brands and creators turn raw footage into scroll‑stopping, watch‑to‑the‑end videos. Tools: Premiere Pro, After Effects, DaVinci Resolve, Audition.",
+      tools: ["Premiere Pro","After Effects","DaVinci Resolve","Photoshop","Audition","CapCut","Figma"]
+    };
+
+    // ---------- RENDER ----------
+    const $ = (q, s=document) => s.querySelector(q);
+    const $$ = (q, s=document) => [...s.querySelectorAll(q)];
+
+    // Header + hero
+    $('#site-logo').textContent = SITE.name;
+    $('#availability').textContent = SITE.availability;
+    $('#hero-title').textContent = `Hi, I'm ${SITE.name.split(' ')[0]} — editor for brands & creators.`;
+    $('#stat-clients').textContent = SITE.stats.clients;
+    $('#stat-projects').textContent = SITE.stats.projects;
+    $('#aboutText').textContent = SITE.about;
+
+    // Services
+    const servicesGrid = $('#servicesGrid');
+    servicesGrid.innerHTML = SITE.services.map(s => `
+      <article class="card service">
+        <img src="${s.thumb}" alt="${s.title} service thumbnail" loading="lazy">
+        <h3>${s.title}</h3>
+        <p class="muted">${s.desc}</p>
+      </article>
+    `).join('');
+
+    // Tools badges
+    const toolBadges = $('#toolBadges');
+    toolBadges.innerHTML = SITE.tools.map(t => `<span class="badge">${t}</span>`).join('');
+
+    // Filters
+    const filters = $('#filters');
+    filters.innerHTML = SITE.filters.map((f,i)=> `<button class="filter-btn ${i===0?'active':''}" data-filter="${f}">${f}</button>`).join('');
+
+    // Work grid
+    const workGrid = $('#workGrid');
+    function renderWork(items){
+      workGrid.innerHTML = items.map(p => `
+        <article class="card work-card" data-tags="${p.tags.join(',')}">
+          <button style="padding:0; border:0; background:none; cursor:pointer" aria-label="Play ${p.title}" class="play-btn" data-video='${JSON.stringify(p.video)}' data-title='${p.title}'>
+            <img src="${p.thumb}" alt="${p.title} thumbnail" loading="lazy">
+          </button>
+          <div class="work-info">
+            <strong>${p.title}</strong>
+            <span class="muted">${p.role} • ${p.duration}</span>
+            <div class="taglist">${p.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+          </div>
+        </article>
+      `).join('');
+    }
+    renderWork(SITE.projects);
+
+    // Filter handler
+    filters.addEventListener('click', e => {
+      const btn = e.target.closest('.filter-btn');
+      if(!btn) return;
+      $$('.filter-btn', filters).forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const f = btn.dataset.filter;
+      if(f === 'All') return renderWork(SITE.projects);
+      renderWork(SITE.projects.filter(p => p.tags.includes(f)));
+    });
+
+    // Testimonials
+    const tTrack = $('#tTrack');
+    function renderStars(rating) {
+      let stars = '';
+      const fullStars = Math.floor(rating);
+      const hasHalfStar = rating % 1 !== 0;
+      
+      // Full stars
+      for (let i = 0; i < fullStars; i++) {
+        stars += '<span class="star">★</span>';
+      }
+      
+      // Half star
+      if (hasHalfStar) {
+        stars += '<span class="star half">★</span>';
+      }
+      
+      // Empty stars
+      const emptyStars = 5 - Math.ceil(rating);
+      for (let i = 0; i < emptyStars; i++) {
+        stars += '<span class="star empty">★</span>';
+      }
+      
+      return stars;
+    }
+    tTrack.innerHTML = SITE.testimonials.map(t => `
+      <div class="t-card">
+        <div class="card" style="padding:1rem;">
+          <div class="stars">
+            ${renderStars(t.rating)}
+          </div>
+          <p class="t-quote">"${t.quote}"</p>
+          <p class="muted">— ${t.name}, ${t.title}</p>
+        </div>
+      </div>
+    `).join('');
+    let tIndex = 0;
+    function moveTestimonial(i){
+      tIndex = (i + SITE.testimonials.length) % SITE.testimonials.length;
+      tTrack.style.transform = `translateX(-${tIndex*100}%)`;
+    }
+    $('#tPrev').onclick = () => moveTestimonial(tIndex - 1);
+    $('#tNext').onclick = () => moveTestimonial(tIndex + 1);
+
+    // Contact buttons
+    $('#emailBtn').href = `mailto:${SITE.email}?subject=Project%20Inquiry&body=Hi%20${SITE.name.split(' ')[0]},%5Cn%5CnI%27d%20like%20to%20discuss%20a%20video%20project...`;
+    $('#whatsAppBtn').href = `https://wa.me/${SITE.whatsapp.replace(/\D/g,'')}`;
+    $('#ytBtn').href = SITE.socials.youtube;
+    $('#instaBtn').href = SITE.socials.instagram;
+
+    // Footer year
+    $('#year').textContent = new Date().getFullYear();
+
+    // Showreel & project modal
+    const modal = $('#videoModal');
+    const ytFrame = $('#ytFrame');
+    const mp4Player = $('#mp4Player');
+    function openVideo(v, title = 'Video'){
+      $('#modalTitle').textContent = title;
+      ytFrame.style.display = 'none';
+      mp4Player.style.display = 'none';
+      ytFrame.src = ''; mp4Player.src = '';
+      if(v.type === 'youtube'){
+        ytFrame.src = `https://www.youtube.com/embed/${v.id}?autoplay=1&rel=0`;
+        ytFrame.style.display = 'block';
+      } else if(v.type === 'vimeo'){
+        ytFrame.src = `https://player.vimeo.com/video/${v.id}?autoplay=1`;
+        ytFrame.style.display = 'block';
+      } else if(v.type === 'mp4'){
+        mp4Player.src = v.src; mp4Player.style.display = 'block'; mp4Player.play();
+      }
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+    }
+    function closeModal(){
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      ytFrame.src = ''; mp4Player.pause(); mp4Player.src = '';
+    }
+    $('#modalClose').onclick = closeModal;
+    modal.addEventListener('click', (e)=>{ if(e.target === modal) closeModal(); });
+
+    $('#ctaShowreel').addEventListener('click', (e)=>{ e.preventDefault(); openVideo(SITE.showreel, SITE.showreel.title); });
+    document.addEventListener('click', (e)=>{
+      const btn = e.target.closest('.play-btn');
+      if(!btn) return;
+      const v = JSON.parse(btn.dataset.video);
+      const title = btn.dataset.title || 'Video';
+      openVideo(v, title);
+    });
+
+    // Theme toggle
+    const toggle = $('#themeToggle');
+    toggle.addEventListener('click', ()=>{
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      document.documentElement.setAttribute('data-theme', isLight ? 'dark' : 'light');
+      localStorage.setItem('theme', isLight ? 'dark' : 'light');
+    });
+    // Enhanced Falling Stars Animation
+    function createFallingStar() {
+      const container = $('#starsContainer');
+      const star = document.createElement('div');
+      star.className = 'falling-star';
+      
+      // Random position and timing
+      const startX = Math.random() * window.innerWidth;
+      const duration = 2.5 + Math.random() * 3.5; // 2.5-6 seconds
+      const delay = Math.random() * 1.5; // 0-1.5 seconds delay
+      
+      star.style.left = startX + 'px';
+      star.style.animationDuration = duration + 's';
+      star.style.animationDelay = delay + 's';
+      
+      // Add slight horizontal drift
+      const drift = (Math.random() - 0.5) * 120;
+      star.style.setProperty('--drift', drift + 'px');
+      
+      container.appendChild(star);
+      
+      // Remove star after animation completes
+      setTimeout(() => {
+        if (star.parentNode) {
+          star.parentNode.removeChild(star);
+        }
+      }, (duration + delay) * 1000);
+    }
+    
+    // Create stars periodically
+    function startStarAnimation() {
+      // Create initial stars (more stars)
+      for (let i = 0; i < 25; i++) {
+        setTimeout(createFallingStar, i * 100);
+      }
+      
+      // Continue creating stars more frequently
+      setInterval(createFallingStar, 400);
+    }
+    
+    // Start animation when page loads
+    startStarAnimation();
+    
+    // Code Protection System
+    function showProtectionMessage() {
+      // Remove existing message if any
+      const existingMessage = document.querySelector('.protection-message');
+      const existingOverlay = document.querySelector('.protection-overlay');
+      if (existingMessage) existingMessage.remove();
+      if (existingOverlay) existingOverlay.remove();
+      
+      // Create overlay
+      const overlay = document.createElement('div');
+      overlay.className = 'protection-overlay';
+      
+      // Create message
+      const message = document.createElement('div');
+      message.className = 'protection-message';
+      message.innerHTML = '🚫 Don\'t be Naughty!<br>The code isn\'t free! 🛡️';
+      
+      document.body.appendChild(overlay);
+      document.body.appendChild(message);
+      
+      // Auto remove after 3 seconds
+      setTimeout(() => {
+        if (message.parentNode) message.parentNode.removeChild(message);
+        if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+      }, 3000);
+    }
+    
+    // Disable right-click
+    document.addEventListener('contextmenu', function(e) {
+      e.preventDefault();
+      showProtectionMessage();
+      return false;
+    });
+    
+    // Disable common developer shortcuts
+    document.addEventListener('keydown', function(e) {
+      // Disable F12
+      if (e.key === 'F12') {
+        e.preventDefault();
+        showProtectionMessage();
+        return false;
+      }
+      
+      // Disable Ctrl+Shift+I (DevTools)
+      if (e.ctrlKey && e.shiftKey && e.key === 'I') {
+        e.preventDefault();
+        showProtectionMessage();
+        return false;
+      }
+      
+      // Disable Ctrl+Shift+J (Console)
+      if (e.ctrlKey && e.shiftKey && e.key === 'J') {
+        e.preventDefault();
+        showProtectionMessage();
+        return false;
+      }
+      
+      // Disable Ctrl+U (View Source)
+      if (e.ctrlKey && e.key === 'u') {
+        e.preventDefault();
+        showProtectionMessage();
+        return false;
+      }
+      
+      // Disable Ctrl+S (Save Page)
+      if (e.ctrlKey && e.key === 's') {
+        e.preventDefault();
+        showProtectionMessage();
+        return false;
+      }
+    });
+    
+    // Disable text selection (optional)
+    document.addEventListener('selectstart', function(e) {
+      e.preventDefault();
+      return false;
+    });
+    
+    // Disable drag
+    document.addEventListener('dragstart', function(e) {
+      e.preventDefault();
+      return false;
+    });
+    
+    // Additional protection against common inspection methods
+    setInterval(function() {
+      // Check if DevTools is open (basic detection)
+      if (window.outerHeight - window.innerHeight > 200 || window.outerWidth - window.innerWidth > 200) {
+        showProtectionMessage();
+      }
+    }, 1000);
+  </script>
+</body>
+</html>
+
